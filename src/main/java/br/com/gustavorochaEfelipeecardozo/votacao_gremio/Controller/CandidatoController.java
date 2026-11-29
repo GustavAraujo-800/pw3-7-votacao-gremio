@@ -32,14 +32,20 @@ public class CandidatoController {
     }
 
     @PostMapping
-    public ResponseEntity<Candidato> cadastrar(@RequestBody Candidato candidato) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(candidatoService.cadastrar(candidato));
+    public ResponseEntity<?> cadastrar(@RequestBody Candidato candidato) {
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED).body(candidatoService.cadastrar(candidato));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<?> atualizar(@PathVariable Long id, @RequestBody Candidato candidato) {
         try {
             return ResponseEntity.ok(candidatoService.atualizar(id, candidato));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }

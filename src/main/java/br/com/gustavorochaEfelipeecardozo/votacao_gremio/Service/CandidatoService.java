@@ -1,5 +1,6 @@
 package br.com.gustavorochaEfelipeecardozo.votacao_gremio.Service;
 
+import br.com.gustavorochaEfelipeecardozo.votacao_gremio.Enum.Candidatos_cargos;
 import br.com.gustavorochaEfelipeecardozo.votacao_gremio.Repository.CandidatoRepository;
 import br.com.gustavorochaEfelipeecardozo.votacao_gremio.entity.Candidato;
 import jakarta.transaction.Transactional;
@@ -27,6 +28,7 @@ public class CandidatoService {
 
     // POST - Cadastra novo candidato (quantidade_de_votos = 0, eleito = "Não")
     public Candidato cadastrar(Candidato candidato) {
+        validar(candidato);
         candidato.setId(null);
         candidato.setQuantidade_de_votos(0);
         candidato.setEleito("Não");
@@ -34,9 +36,11 @@ public class CandidatoService {
     }
 
     // PUT/{id} - Edita dados do candidato
+    @Transactional
     public Candidato atualizar(Long id, Candidato dadosAtualizados) {
+        validar(dadosAtualizados);
         Candidato existente = buscarPorId(id);
-        String categoriaAntiga = existente.getCategoria();
+        Candidatos_cargos categoriaAntiga = existente.getCategoria();
 
         existente.setNome_c(dadosAtualizados.getNome_c());
         existente.setCategoria(dadosAtualizados.getCategoria());
@@ -49,9 +53,10 @@ public class CandidatoService {
     }
 
     // DELETE/{id} - Remove candidato
+    @Transactional
     public void deletar(Long id) {
         Candidato candidato = buscarPorId(id);
-        String categoria = candidato.getCategoria();
+        Candidatos_cargos categoria = candidato.getCategoria();
         candidatoRepository.delete(candidato);
         reavaliarEleitoNaCategoria(categoria);
     }
@@ -70,7 +75,7 @@ public class CandidatoService {
     }
 
     // Pseudocódigo da Regra de Negócio adaptado para String ("Sim" / "Não")
-    private void reavaliarEleitoNaCategoria(String categoria) {
+    private void reavaliarEleitoNaCategoria(Candidatos_cargos categoria) {
         List<Candidato> todosDaCategoria = candidatoRepository.findByCategoria(categoria);
 
         int maiorVotacao = todosDaCategoria.stream()
@@ -86,6 +91,16 @@ public class CandidatoService {
                 c.setEleito("Não");
             }
             candidatoRepository.save(c);
+        }
+    }
+
+    // Nome e cargo são obrigatórios (vira 400 no controller)
+    private void validar(Candidato candidato) {
+        if (candidato.getNome_c() == null) {
+            throw new IllegalArgumentException("O nome do candidato é obrigatório.");
+        }
+        if (candidato.getCategoria() == null) {
+            throw new IllegalArgumentException("O cargo do candidato é obrigatório.");
         }
     }
 }
