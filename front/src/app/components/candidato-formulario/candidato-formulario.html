@@ -1,0 +1,43 @@
+<section class="card card-form">
+  <h2>{{ id() == null ? '📝 Novo candidato' : '✏️ Editar candidato #' + id() }}</h2>
+  @if (id() == null) {
+    <p class="sub">O candidato começa com 0 votos e situação "Não eleito".</p>
+  } @else {
+    <p class="sub">Votos atuais: <strong>{{ votosAtuais() ?? '—' }}</strong> (os votos não podem ser editados).</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <label class="campo">
+      <span>Nome *</span>
+      <select formControlName="nome_c" [class.invalido]="invalido('nome_c')">
+        <option value="" disabled>Selecione o nome</option>
+        @for (n of nomes; track n) {
+          <option [value]="n">{{ n }}</option>
+        }
+      </select>
+      @if (invalido('nome_c')) {
+        <small class="erro-campo">O nome é obrigatório.</small>
+      }
+    </label>
+
+    <label class="campo">
+      <span>Cargo *</span>
+      <select formControlName="categoria" [class.invalido]="invalido('categoria')">
+        <option value="" disabled>Selecione o cargo</option>
+        @for (c of cargos; track c) {
+          <option [value]="c">{{ cargoLabel[c] }}</option>
+        }
+      </select>
+      @if (invalido('categoria')) {
+        <small class="erro-campo">O cargo é obrigatório.</small>
+      }
+    </label>
+
+    <div class="botoes">
+      <button type="submit" class="btn btn-primario" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : '💾 Salvar' }}
+      </button>
+      <a routerLink="/candidatos" class="btn btn-sec">❌ Cancelar</a>
+    </div>
+  </form>
+</section>

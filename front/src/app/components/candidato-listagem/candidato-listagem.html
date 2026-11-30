@@ -1,0 +1,69 @@
+<section class="card">
+  <div class="card-topo">
+    <div>
+      <h2>Candidatos</h2>
+      <p class="sub">Ordenados do mais votado para o menos votado</p>
+    </div>
+    <div class="acoes-topo">
+      <label class="filtro">
+        Cargo
+        <select [value]="filtroCargo()" (change)="filtrar($any($event.target).value)">
+          <option value="">Todos</option>
+          @for (cargo of cargos; track cargo) {
+            <option [value]="cargo">{{ cargoLabel[cargo] }}</option>
+          }
+        </select>
+      </label>
+      <a routerLink="/candidatos/novo" class="btn btn-primario">➕ Novo candidato</a>
+    </div>
+  </div>
+
+  @if (carregando() && candidatos().length === 0) {
+    <p class="vazio">Carregando...</p>
+  } @else if (filtrados().length === 0) {
+    <p class="vazio">Nenhum candidato cadastrado{{ filtroCargo() ? ' para este cargo' : '' }}.</p>
+  } @else {
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>Cargo</th>
+            <th class="num">Votos</th>
+            <th>Situação</th>
+            <th class="col-acoes">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of filtrados(); track c.id) {
+            <tr [class.linha-eleito]="c.eleito === 'Sim'">
+              <td>{{ c.id }}</td>
+              <td class="nome">{{ c.nome_c }}</td>
+              <td>{{ cargoLabel[c.categoria] ?? c.categoria }}</td>
+              <td class="num">
+                <strong>{{ c.quantidade_de_votos ?? 0 }}</strong>
+                @if (filtroCargo()) { <span class="pct">{{ percentual(c) }}%</span> }
+              </td>
+              <td>
+                @if (c.eleito === 'Sim') {
+                  <span class="badge badge-eleito">🏆 Eleito</span>
+                } @else {
+                  <span class="badge badge-nao">Não eleito</span>
+                }
+              </td>
+              <td class="col-acoes">
+                <button type="button" class="btn btn-votar" (click)="votar(c)" [disabled]="votandoId() === c.id">
+                  {{ votandoId() === c.id ? 'Votando...' : '🗳️ Votar' }}
+                </button>
+                <a [routerLink]="['/candidatos', c.id, 'editar']" class="btn btn-sec">✏️ Editar</a>
+                <button type="button" class="btn btn-perigo" (click)="excluir(c)">🗑️ Excluir</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="rodape-tabela">{{ filtrados().length }} candidato(s) · {{ totalVotos() }} voto(s)</p>
+  }
+</section>

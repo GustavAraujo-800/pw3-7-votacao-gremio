@@ -1,0 +1,14 @@
+<header class="topo">
+  <div class="topo-conteudo">
+    <a routerLink="/candidatos" class="marca">🗳️ Votação do Grêmio</a>
+    <nav>
+      <a routerLink="/candidatos" routerLinkActive="ativo">Candidatos</a>
+      <a routerLink="/eleitores" routerLinkActive="ativo">Eleitores</a>
+    </nav>
+  </div>
+</header>
+
+<main class="conteudo">
+  <app-mensagem />
+  <router-outlet />
+</main>
