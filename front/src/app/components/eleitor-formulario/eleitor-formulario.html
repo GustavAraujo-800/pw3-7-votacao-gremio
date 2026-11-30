@@ -1,0 +1,61 @@
+<section class="card card-form">
+  <h2>{{ id() == null ? '📝 Novo eleitor' : '✏️ Editar eleitor #' + id() }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <label class="campo">
+      <span>Nome *</span>
+      <input type="text" formControlName="nome_e" placeholder="Nome completo" [class.invalido]="invalido('nome_e')" />
+      @if (invalido('nome_e')) {
+        <small class="erro-campo">
+          @if (erro('nome_e', 'required')) { O nome é obrigatório. }
+          @else { O nome deve ter pelo menos 3 caracteres. }
+        </small>
+      }
+    </label>
+
+    <label class="campo">
+      <span>E-mail *</span>
+      <input type="email" formControlName="gmail" placeholder="aluno@gmail.com" [class.invalido]="invalido('gmail')" />
+      @if (invalido('gmail')) {
+        <small class="erro-campo">
+          @if (erro('gmail', 'required')) { O e-mail é obrigatório. }
+          @else { Informe um e-mail válido. }
+        </small>
+      }
+    </label>
+
+    <label class="campo">
+      <span>Senha *</span>
+      <div class="input-com-botao">
+        <input [type]="mostrarSenha() ? 'text' : 'password'" formControlName="senha" [class.invalido]="invalido('senha')" />
+        <button type="button" class="btn btn-sec" (click)="mostrarSenha.set(!mostrarSenha())">
+          {{ mostrarSenha() ? 'Ocultar' : 'Mostrar' }}
+        </button>
+      </div>
+      @if (invalido('senha')) {
+        <small class="erro-campo">
+          @if (erro('senha', 'required')) { A senha é obrigatória. }
+          @else { A senha deve ter pelo menos 6 caracteres. }
+        </small>
+      }
+    </label>
+
+    <label class="campo">
+      <span>CPF *</span>
+      <input type="text" formControlName="cpf" placeholder="000.000.000-00" maxlength="14" [class.invalido]="invalido('cpf')" />
+      @if (invalido('cpf')) {
+        <small class="erro-campo">
+          @if (erro('cpf', 'required')) { O CPF é obrigatório. }
+          @else { Informe um CPF com 11 dígitos. }
+        </small>
+      }
+    </label>
+
+    <div class="botoes">
+      <button type="submit" class="btn btn-primario" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : '💾 Salvar' }}
+      </button>
+      <a routerLink="/eleitores" class="btn btn-sec">❌ Cancelar</a>
+    </div>
+  </form>
+</section>

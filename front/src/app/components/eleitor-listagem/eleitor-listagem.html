@@ -1,0 +1,46 @@
+<section class="card">
+  <div class="card-topo">
+    <div>
+      <h2>Eleitores</h2>
+      <p class="sub">Alunos cadastrados para votar</p>
+    </div>
+    <div class="acoes-topo">
+      <a routerLink="/eleitores/novo" class="btn btn-primario">➕ Novo eleitor</a>
+    </div>
+  </div>
+
+  @if (carregando() && eleitores().length === 0) {
+    <p class="vazio">Carregando...</p>
+  } @else if (eleitores().length === 0) {
+    <p class="vazio">Nenhum eleitor cadastrado.</p>
+  } @else {
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>E-mail</th>
+            <th>CPF</th>
+            <th class="col-acoes">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of eleitores(); track e.id) {
+            <tr>
+              <td>{{ e.id }}</td>
+              <td class="nome">{{ e.nome_e }}</td>
+              <td>{{ e.gmail || '—' }}</td>
+              <td>{{ formatarCpf(e.cpf) }}</td>
+              <td class="col-acoes">
+                <a [routerLink]="['/eleitores', e.id, 'editar']" class="btn btn-sec">✏️ Editar</a>
+                <button type="button" class="btn btn-perigo" (click)="excluir(e)">🗑️ Excluir</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="rodape-tabela">{{ eleitores().length }} eleitor(es)</p>
+  }
+</section>
